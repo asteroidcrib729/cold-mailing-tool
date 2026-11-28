@@ -116,6 +116,41 @@ def test_ai_explicit_model_bounded_call_and_redacted_failure(
     assert "synthetic-key" not in str(error.value)
 
 
+@pytest.mark.parametrize(
+    ("model", "env_version", "expected"),
+    [
+        ("models/gemini-3.1-flash-lite", "", None),
+        ("models/gemini-flash-latest", "", "v1beta"),
+        ("models/gemini-3.5-flash-preview", "", "v1beta"),
+        ("models/gemini-flash-latest", "v1", "v1"),
+    ],
+)
+def test_ai_api_version_preserves_latest_and_preview_models(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    model: str,
+    env_version: str,
+    expected: str | None,
+) -> None:
+    from google import genai
+
+    client = MagicMock()
+    client.__enter__.return_value = client
+    client.models.generate_content.return_value = SimpleNamespace(
+        text=json.dumps({"subject": "Subject", "body": "Body"})
+    )
+    constructor = MagicMock(return_value=client)
+    monkeypatch.setattr(genai, "Client", constructor)
+    if env_version:
+        monkeypatch.setenv("GOOGLE_GENAI_API_VERSION", env_version)
+    else:
+        monkeypatch.delenv("GOOGLE_GENAI_API_VERSION", raising=False)
+    AIGenerator(Settings(tmp_path, model=model, api_key="synthetic-key", network=True)).generate(
+        "Facts only", {"first_name": "Alex"}
+    )
+    assert constructor.call_args.kwargs["http_options"].api_version == expected
+
+
 def test_ai_missing_configuration_and_bad_response(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

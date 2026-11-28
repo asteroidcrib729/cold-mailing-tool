@@ -13,7 +13,7 @@ license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "pyside6-essentials>=6.10,<7",
-  "google-genai>=1.50,<3",
+  "google-genai>=1.50,<4",
   "jinja2>=3.1.6,<4",
   "openpyxl>=3.1.5,<4",
   "dnspython>=2.8,<3",
@@ -75,8 +75,6 @@ qt_api = "pyside6"
 timeout = 30
 filterwarnings = [
   "error",
-  # google-genai 2.31 uses this Python 3.14 typing alias. Remove when upstream fixes it.
-  "ignore:'_UnionGenericAlias' is deprecated and slated for removal in Python 3.17:DeprecationWarning",
 ]
 markers = ["unit: pure unit behavior", "integration: real isolated adapters", "ui: real Qt widgets", "e2e: complete offline journey", "live: explicitly authorized provider tests", "packaged: built artifact tests", "slow: extended benchmarks"]
 
