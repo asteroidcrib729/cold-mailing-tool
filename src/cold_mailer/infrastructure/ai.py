@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 
 from cold_mailer.domain.models import GenerationFailure, ValidationError, validate_content
 from cold_mailer.settings import Settings
@@ -27,10 +28,16 @@ class AIGenerator:
             key: contact.get(key, "")[:500]
             for key in ("first_name", "company_name", "job_title", "industry")
         }
+        api_version = os.getenv("GOOGLE_GENAI_API_VERSION", "").strip() or (
+            "v1beta"
+            if any(tag in self.settings.model.lower() for tag in ("-latest", "-preview"))
+            else None
+        )
         try:
             with genai.Client(
                 api_key=self.settings.api_key,
                 http_options=types.HttpOptions(
+                    api_version=api_version,
                     timeout=int(self.settings.timeout * 1000),
                     retry_options=types.HttpRetryOptions(attempts=1),
                 ),
