@@ -55,7 +55,7 @@ def resolve(root: Path, release_tag: str = "") -> dict[str, str]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--release-tag", default="")
-    parser.add_argument("--output", type=Path, default=Path("reports/release-metadata.json"))
+    parser.add_argument("--output", type=Path, default=Path(".venv/reports/release-metadata.json"))
     args = parser.parse_args()
     metadata = resolve(Path(__file__).resolve().parents[1], args.release_tag)
     args.output.parent.mkdir(parents=True, exist_ok=True)

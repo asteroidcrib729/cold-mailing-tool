@@ -15,7 +15,7 @@ from scripts.release_metadata import windows_version
 
 
 def prepare(root: Path, target: Path) -> None:
-    payload = root / "dist/desktop/ColdMailer"
+    payload = root / ".venv/dist/desktop/ColdMailer"
     if not (payload / "ColdMailer.exe").is_file():
         raise ValueError("Build the desktop payload first")
     if target.exists():

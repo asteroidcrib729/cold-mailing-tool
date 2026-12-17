@@ -19,7 +19,8 @@ def main() -> None:
         if path.is_file() and path.suffix in {".py", ".svg"}
     }
     require(bool(expected), "Application package is missing.")
-    wheel = next((root / "dist").glob("*.whl"))
+    dist_dir = root / ".venv" / "dist"
+    wheel = next(dist_dir.glob("*.whl"))
     with zipfile.ZipFile(wheel) as archive:
         files = archive.namelist()
         metadata_name = next(name for name in files if name.endswith(".dist-info/METADATA"))
@@ -46,7 +47,7 @@ def main() -> None:
             all(name in expected or ".dist-info/" in name for name in files),
             "Unexpected wheel contents.",
         )
-    source = next((root / "dist").glob("*.tar.gz"))
+    source = next(dist_dir.glob("*.tar.gz"))
     with tarfile.open(source) as archive:
         source_files = {
             "/".join(Path(member.name).parts[1:]): member
@@ -79,6 +80,7 @@ def main() -> None:
             parts = Path(member.name).parts
             require(
                 not {
+                    ".local",
                     ".env",
                     ".uv-cache",
                     ".venv",

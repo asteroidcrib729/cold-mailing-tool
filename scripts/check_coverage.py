@@ -16,7 +16,7 @@ CRITICAL = (
 
 
 def main() -> int:
-    report = json.loads(Path("reports/coverage.json").read_text(encoding="utf-8"))
+    report = json.loads(Path(".venv/reports/coverage.json").read_text(encoding="utf-8"))
     failures = []
     files = {name.replace("\\", "/"): data for name, data in report["files"].items()}
     if report["totals"]["percent_covered"] < 90:

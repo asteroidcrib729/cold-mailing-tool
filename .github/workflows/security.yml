@@ -4,7 +4,7 @@ on:
   push:
   workflow_dispatch:
   schedule:
-    - cron: '17 5 * * 1'
+    - cron: '17 5 * * *'
 permissions:
   contents: read
 jobs:
@@ -21,8 +21,8 @@ jobs:
       - run: python scripts/install_tools.py
       - run: python scripts/scan_snapshot.py
       # Scan the full reachable history; keep this gate active after remediation.
-      - run: reports/tools/gitleaks git --redact --log-opts="--all" .
-      - run: reports/tools/actionlint
+      - run: .venv/reports/tools/gitleaks git --redact --log-opts="--all" .
+      - run: .venv/reports/tools/actionlint
   dependencies:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -33,6 +33,19 @@ jobs:
           version: '0.12.9'
       - run: uv sync --locked --all-groups
       - run: uv run --locked --group security bandit -c pyproject.toml -r .
-      - run: New-Item -ItemType Directory -Force reports
-      - run: uv export --quiet --locked --no-default-groups --no-emit-project --format requirements-txt --output-file reports/runtime-requirements.txt
-      - run: uv run --locked --group security pip-audit -r reports/runtime-requirements.txt --require-hashes --disable-pip
+      - run: New-Item -ItemType Directory -Force .venv/reports
+      - run: uv export --quiet --locked --no-default-groups --no-emit-project --format requirements-txt --output-file .venv/reports/runtime-requirements.txt
+      - run: uv run --locked --group security pip-audit -r .venv/reports/runtime-requirements.txt --require-hashes --disable-pip --desc on
+      - run: uv export --quiet --locked --all-groups --no-emit-project --format requirements-txt --output-file .venv/reports/all-requirements.txt
+      - run: uv run --locked --group security pip-audit -r .venv/reports/all-requirements.txt --require-hashes --disable-pip --desc on
+      - run: |
+          uv run --locked --group security pip-audit -r .venv/reports/all-requirements.txt --require-hashes --disable-pip --format markdown | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dependency-security-reports
+          path: |
+            .venv/reports/runtime-requirements.txt
+            .venv/reports/all-requirements.txt
+          retention-days: 7

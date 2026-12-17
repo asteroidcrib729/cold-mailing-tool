@@ -19,7 +19,9 @@ def main() -> int:
     git = shutil.which("git")
     if git is None:
         raise RuntimeError("Git is required for source verification.")
-    scanner = root / "reports" / "tools" / ("gitleaks.exe" if os.name == "nt" else "gitleaks")
+    reports_dir = root / ".venv" / "reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    scanner = reports_dir / "tools" / ("gitleaks.exe" if os.name == "nt" else "gitleaks")
     if not scanner.is_file():
         raise RuntimeError("Install pinned scanners with scripts/install_tools.py first.")
     command = [git, "ls-files", "-z", "--cached"]
@@ -28,8 +30,8 @@ def main() -> int:
     # Fixed Git operations; filenames remain individual argv values, never shell text.
     raw_names = subprocess.check_output(command, cwd=root, timeout=30)  # nosec B603
     names = set(raw_names.decode().split("\x00"))
-    report = root / "reports" / "snapshot-secrets.json"
-    with tempfile.TemporaryDirectory(prefix="source-scan-", dir=root / "reports") as folder:
+    report = reports_dir / "snapshot-secrets.json"
+    with tempfile.TemporaryDirectory(prefix="source-scan-", dir=reports_dir) as folder:
         snapshot = Path(folder)
         for name in sorted(names - {""}):
             path = root / name
@@ -70,7 +72,7 @@ def main() -> int:
             timeout=120,
             check=False,
         )
-        (root / "reports" / "snapshot-scanner.log").write_bytes(result.stdout + result.stderr)
+        (reports_dir / "snapshot-scanner.log").write_bytes(result.stdout + result.stderr)
     if result.returncode not in {0, 1}:
         raise RuntimeError("Secret scanner could not complete. Inspect the private local report.")
     findings = json.loads(report.read_text(encoding="utf-8"))

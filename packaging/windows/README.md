@@ -12,7 +12,7 @@ packaging. Tests, coverage gates, checksums, lock/source hashes, and installer
 smoke evidence accompany artifacts. Do not create a tag just to fill an input.
 
 The current account scope requires personal Google/Microsoft OAuth sign-in.
-See the [publisher setup guide](../../development-plans/personal-account-setup.md).
+See the [publisher setup guide](../../docs/personal-account-setup.md).
 An unsigned preview can open and rehearse offline without registrations. Real
 browser sign-in still needs publisher client configuration; this workflow does
 not create registrations, grant mailbox access, or supply user tokens. Before
@@ -22,7 +22,7 @@ refresh, revocation, and sending behavior in the packaged application.
 For a local build from PowerShell:
 
 ```powershell
-uv --cache-dir .uv-cache sync --locked --all-groups
+uv sync --locked --all-groups
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_desktop.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install_inno.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package_windows.ps1 -Format Both
@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke_installer.ps1
 
 The compiler download is pinned to Inno Setup 6.7.3 and its upstream SHA-256.
 The script also verifies its Windows signature and publisher before installation
-into `reports/tools`. This compiler has its own commercial licensing terms; review
+into `.venv/reports/tools`. This compiler has its own commercial licensing terms; review
 the [official licensing and downloads](https://jrsoftware.org/isdl.php) before
 commercial distribution. The MSIX build requires Windows SDK **10.0.26100.0 x64**.
 Generated package staging directories are unique and retained for inspection.
@@ -39,9 +39,9 @@ Generated package staging directories are unique and retained for inspection.
 The EXE uses a stable preview AppId, installs below the current user's Programs
 directory, adds a Start menu entry, and supports uninstall without deleting
 external profile databases or OS credentials. The smoke script installs to an
-isolated repository reports directory, launches against a synthetic profile,
+isolated `.venv/reports` directory, launches against a synthetic profile,
 reinstalls the same version, uninstalls, and verifies profile preservation. Run
-the smoke once per fresh reports installation directory. Same-version reinstall
+the smoke once per fresh `.venv/reports` installation directory. Same-version reinstall
 does not establish supported-version upgrade or rollback acceptance.
 
 The MSIX identity is `ColdMailer.Preview`, publisher `CN=ColdMailerPreview`, with
@@ -53,9 +53,9 @@ identity, certificate custody, signing, and install/upgrade/uninstall validation
 remain separate gates. MSIX may virtualize application data; back up before
 uninstall and verify actual retention on a clean test machine.
 
-Use `dist/installers/SHA256SUMS.txt` to verify downloaded artifacts. A successful
+Use `.venv/dist/installers/SHA256SUMS.txt` to verify downloaded artifacts. A successful
 local build does not establish a successful hosted workflow. The
-[maintenance record](../../development-plans/maintenance-01.md) links the verified
+[maintenance record](../../docs/maintenance-01.md) links the verified
 2026-10-21 hosted preview and distinguishes package checks from MSIX installation.
 Dispatch a fresh run after pushing a build change; old artifacts describe their
 recorded source commit, not later changes.

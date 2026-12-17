@@ -18,7 +18,7 @@ from cold_mailer.ui.window import Window
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=Path("reports/ui-preview"))
+    parser.add_argument("--output-dir", type=Path, default=Path(".venv/reports/ui-preview"))
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=860)
     args = parser.parse_args()

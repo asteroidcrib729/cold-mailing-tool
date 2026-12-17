@@ -19,11 +19,11 @@ def verify(root: Path) -> dict[str, object]:
     version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"][
         "version"
     ]
-    payload = root / "dist/desktop/ColdMailer"
+    payload = root / ".venv/dist/desktop/ColdMailer"
     for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
         if (payload / name).read_bytes() != (root / name).read_bytes():
             raise ValueError(f"Desktop licensing file is missing or outdated: {name}")
-    installers = root / "dist/installers"
+    installers = root / ".venv/dist/installers"
     msix = installers / f"ColdMailer-{version}-x64-unsigned.msix"
     manifest = json.loads((installers / "development-manifest.json").read_text(encoding="utf-8"))
     if manifest["executable_sha256"] != digest((payload / "ColdMailer.exe").read_bytes()):
@@ -90,7 +90,7 @@ def verify(root: Path) -> dict[str, object]:
         "build_tools": {
             "inno_setup_version": "6.7.3",
             "inno_compiler_sha256": digest(
-                (root / "reports/tools/inno-6.7.3/ISCC.exe").read_bytes()
+                (root / ".venv/reports/tools/inno-6.7.3/ISCC.exe").read_bytes()
             ),
             "windows_sdk": "10.0.26100.0",
             "makeappx_sha256": digest(
@@ -107,7 +107,7 @@ def verify(root: Path) -> dict[str, object]:
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     report = verify(root)
-    (root / "reports/windows-artifact-verification.json").write_text(
+    (root / ".venv/reports/windows-artifact-verification.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, indent=2))

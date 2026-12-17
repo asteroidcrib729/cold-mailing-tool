@@ -9,7 +9,7 @@
             "type": "debugpy",
             "request": "launch",
             "module": "cold_mailer.ui",
-            "args": ["--data-dir", "${workspaceFolder}/reports/debug-profile"],
+            "args": ["--data-dir", "${workspaceFolder}/.venv/reports/debug-profile"],
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"
         },
@@ -18,7 +18,7 @@
             "type": "debugpy",
             "request": "launch",
             "module": "cold_mailer",
-            "args": ["--data-dir", "${workspaceFolder}/reports/debug-profile", "diagnostics"],
+            "args": ["--data-dir", "${workspaceFolder}/.venv/reports/debug-profile", "diagnostics"],
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"
         },

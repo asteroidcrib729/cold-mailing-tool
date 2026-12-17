@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path -Parent $PSScriptRoot
-$toolDirectory = Join-Path $workspace 'reports/tools'
+$toolDirectory = Join-Path $workspace '.venv/reports/tools'
 New-Item -ItemType Directory -Force $toolDirectory | Out-Null
 $installer = Join-Path $toolDirectory 'innosetup-6.7.3.exe'
 if (-not (Test-Path -LiteralPath $installer)) {

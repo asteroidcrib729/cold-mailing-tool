@@ -34,10 +34,10 @@ src/cold_mailer/
     settings.py      # Explicit configuration (offline by default)
 tests/               # Offline unit, integration, TLS, and Qt UI tests
 scripts/             # Verification, coverage gates, secret scans, UI previews, and packaging
-docs/images/         # Synthetic desktop screenshots
-development-plans/   # Architecture plans, live-test records, and maintenance logs
+docs/                # Architecture plans, live-test records, maintenance logs, and UI screenshots
 packaging/windows/   # Inno Setup and MSIX packaging metadata
 examples/            # Synthetic sample CSV data
+SECURITY.md          # Vulnerability disclosure policy and security boundaries
 ```
 
 ## Key Capabilities
@@ -56,16 +56,16 @@ examples/            # Synthetic sample CSV data
 Requires Python **3.14** and **uv** (`uv sync` installs the package and all locked dependencies):
 
 ```powershell
-uv --cache-dir .uv-cache sync --locked --all-groups
-uv --cache-dir .uv-cache run --locked cold-mailer-desktop
+uv sync --locked --all-groups
+uv run --locked cold-mailer-desktop
 ```
 
-- **Isolated profile:** `uv --cache-dir .uv-cache run --locked cold-mailer-desktop --data-dir C:\Temp\ColdMailer-Profile`
-- **Offline synthetic demo:** `uv --cache-dir .uv-cache run --locked cold-mailer-desktop --demo` (uses fake AI/mail adapters and deletes temporary data on exit)
+- **Isolated profile:** `uv run --locked cold-mailer-desktop --data-dir C:\Temp\ColdMailer-Profile`
+- **Offline synthetic demo:** `uv run --locked cold-mailer-desktop --demo` (uses fake AI/mail adapters and deletes temporary data on exit)
 - **Development `.env` loading:** Pass `--development` to load `GOOGLE_GENAI_API_KEY` / `GENAI_MODEL` / OAuth client IDs from a local `.env` (live provider calls still require enabling **Live access** in the UI).
 
 **Typical workflow:**
-1. Configure OAuth client IDs per the [account setup guide](development-plans/personal-account-setup.md), enable **Live access**, and sign in with Google or Microsoft under **Sender accounts**.
+1. Configure OAuth client IDs per the [account setup guide](docs/personal-account-setup.md), enable **Live access**, and sign in with Google or Microsoft under **Sender accounts**.
 2. Create a campaign, import CSV/XLSX contacts (see [examples/contacts.example.csv](examples/contacts.example.csv)), review column mappings, and assign or rotate senders.
 3. Author drafts manually or generate them with an explicitly configured Gemini model in **Settings**, inspect wrapping previews (`Ctrl+K` / `Commands`), save (`Ctrl+S`), and approve each revision.
 4. Run **Dry run** to inspect local state counts, then **Send approved** to freeze the visible audience and transmit with cooperative cancellation (`Stop operation`). Reconcile any `uncertain` outcomes explicitly after checking provider evidence.
@@ -75,12 +75,12 @@ uv --cache-dir .uv-cache run --locked cold-mailer-desktop
 The CLI shares the same SQLite store, OS keyring, and `CampaignService` engine, and remains offline unless `--live` is passed before the subcommand:
 
 ```powershell
-uv --cache-dir .uv-cache run --locked cold-mailer --help
-uv --cache-dir .uv-cache run --locked cold-mailer doctor
-uv --cache-dir .uv-cache run --locked cold-mailer --data-dir C:\Temp\ColdMailer-Profile create "Example campaign"
-uv --cache-dir .uv-cache run --locked cold-mailer history --outcome accepted --export C:\Temp\mail-history.csv
-uv --cache-dir .uv-cache run --locked cold-mailer backup C:\Temp\campaigns.cmbak --encrypted
-uv --cache-dir .uv-cache run --locked cold-mailer restore C:\Temp\campaigns.cmbak C:\Temp\RestoredProfile\campaigns.sqlite3 --encrypted
+uv run --locked cold-mailer --help
+uv run --locked cold-mailer doctor
+uv run --locked cold-mailer --data-dir C:\Temp\ColdMailer-Profile create "Example campaign"
+uv run --locked cold-mailer history --outcome accepted --export C:\Temp\mail-history.csv
+uv run --locked cold-mailer backup C:\Temp\campaigns.cmbak --encrypted
+uv run --locked cold-mailer restore C:\Temp\campaigns.cmbak C:\Temp\RestoredProfile\campaigns.sqlite3 --encrypted
 ```
 
 Subcommands: `campaigns`, `senders`, `connect-account`, `disconnect-account`, `import`, `messages`, `edit`, `approve`, `dry-run`, `generate`, `run`, `reconcile`, `suppress`, `backup`, `restore`, `history`, `diagnostics`, and `doctor`.  
@@ -90,28 +90,28 @@ Exit codes: `0` success, `1` file/storage failure, `2` validation/configuration 
 
 ```powershell
 .\scripts\verify.ps1 -Mode Fast
-uv --cache-dir .uv-cache run --locked python scripts/install_tools.py
+uv run --locked python scripts/install_tools.py
 .\scripts\verify.ps1 -Mode Full
 .\scripts\verify.ps1 -Mode Security
 ```
 
 - **Fast:** Lockfile check, `ruff` lint/format, `pyrefly` type checks, repository/documentation boundary checks, `actionlint`, and `unit` tests.
 - **Full:** Complete offline test suite (`--disable-socket` by default) enforcing `>= 90%` aggregate coverage and `>= 95%` coverage across critical domain/engine/storage/OAuth modules, plus snapshot secret scan.
-- **Security:** Adds `bandit`, locked `pip-audit --require-hashes`, and full-history `gitleaks` scanning.
-- **UI previews:** `uv --cache-dir .uv-cache run --locked python scripts/preview_ui.py --width 1320 --height 920`
+- **Security:** Adds `bandit`, locked `pip-audit --require-hashes` (runtime and all dependency groups), and full-history `gitleaks` scanning.
+- **UI previews:** `uv run --locked python scripts/preview_ui.py --width 1320 --height 920`
 - **Package & Windows desktop builds:**
   ```powershell
-  uv --cache-dir .uv-cache build
-  uv --cache-dir .uv-cache run --locked python scripts/check_artifacts.py
+  uv build --out-dir .venv/dist
+  uv run --locked python scripts/check_artifacts.py
   .\scripts\build_desktop.ps1
   ```
   See the [Windows packaging guide](packaging/windows/README.md) for EXE/MSIX installer details and remaining release/signing gates.
 
-## Development Plans & Records
+## Documentation, Plans & Security
 
-- Architecture & scope plans: [Plan 01](development-plans/development-plan-01.md), [Plan 02](development-plans/development-plan-02.md), [Plan 03](development-plans/development-plan-03.md), [Additional Features](development-plans/features-and-improvements.md)
-- Execution & verification logs: [Execution 01](development-plans/execution-01.md), [Execution 03](development-plans/execution-03.md), [Execution 04](development-plans/execution-04.md), [Maintenance Record 01](development-plans/maintenance-01.md)
-- Provider & security records: [Personal Account Setup](development-plans/personal-account-setup.md), [Live Testing 01](development-plans/live-testing-01.md), [Live Testing 02](development-plans/live-testing-02.md), [Security Remediation 01](development-plans/security-remediation-01.md)
+- Architecture & scope plans: [Plan 01](docs/development-plan-01.md), [Plan 02](docs/development-plan-02.md), [Plan 03](docs/development-plan-03.md), [Plan 04](docs/development-plan-04.md), [Additional Features](docs/features-and-improvements.md)
+- Execution & verification logs: [Execution 01](docs/execution-01.md), [Execution 03](docs/execution-03.md), [Execution 04](docs/execution-04.md), [Maintenance Record 01](docs/maintenance-01.md)
+- Provider & security records: [Security Policy](SECURITY.md), [Personal Account Setup](docs/personal-account-setup.md), [Live Testing 01](docs/live-testing-01.md), [Live Testing 02](docs/live-testing-02.md), [Security Remediation 01](docs/security-remediation-01.md)
 
 ## License & Attribution
 

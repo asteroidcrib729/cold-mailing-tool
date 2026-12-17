@@ -9,11 +9,11 @@ function Invoke-SmokeProcess {
     if ($process.ExitCode -ne 0) { throw "Isolated smoke process failed with exit code $($process.ExitCode)." }
 }
 $workspace = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
-$installation = [IO.Path]::GetFullPath((Join-Path $workspace 'reports/installer-smoke-app'))
-$profile = Join-Path $workspace 'reports/installer-smoke-profile'
+$installation = [IO.Path]::GetFullPath((Join-Path $workspace '.venv/reports/installer-smoke-app'))
+$profile = Join-Path $workspace '.venv/reports/installer-smoke-profile'
 if (-not $installation.StartsWith($workspace + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe smoke installation destination.' }
 if (Test-Path -LiteralPath $installation) { throw 'Choose a fresh smoke installation directory.' }
-$installer = Get-ChildItem -LiteralPath (Join-Path $workspace 'dist/installers') -Filter '*-setup.exe' | Select-Object -First 1
+$installer = Get-ChildItem -LiteralPath (Join-Path $workspace '.venv/dist/installers') -Filter '*-setup.exe' | Select-Object -First 1
 if (-not $installer) { throw 'EXE installer not found.' }
 $installArguments = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=`"$installation`"")
 foreach ($pass in 1,2) {
@@ -27,4 +27,4 @@ foreach ($pass in 1,2) {
 Invoke-SmokeProcess -Executable (Join-Path $installation 'unins000.exe') -Arguments @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
 if ((Get-FileHash -LiteralPath $database -Algorithm SHA256).Hash -ne $before) { throw 'Profile changed during reinstall/uninstall smoke.' }
 $environment = if ($env:GITHUB_ACTIONS -eq 'true') {'hosted_runner'} else {'local_windows'}
-@{install=$true;reinstall=$true;uninstall=$true;profile_preserved=$true;environment=$environment;msix_install='Not tested: unsigned preview requires an explicit trust/signing policy';clean_machine='Isolated smoke only; clean user VM remains required'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $workspace 'reports/installer-smoke.json')
+@{install=$true;reinstall=$true;uninstall=$true;profile_preserved=$true;environment=$environment;msix_install='Not tested: unsigned preview requires an explicit trust/signing policy';clean_machine='Isolated smoke only; clean user VM remains required'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $workspace '.venv/reports/installer-smoke.json')

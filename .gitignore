@@ -33,7 +33,7 @@ secret.key
 /data/
 /logs/
 /reports/
-/.git-ignored/
+/.local/
 
 # Superseded distributions and operating-system clutter
 /!APP_VERSIONS/

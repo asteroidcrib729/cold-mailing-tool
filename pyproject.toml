@@ -53,6 +53,7 @@ namespaces = false
 "cold_mailer.ui" = ["assets/*.svg"]
 
 [tool.ruff]
+cache-dir = ".venv/.ruff_cache"
 target-version = "py314"
 line-length = 100
 
@@ -70,6 +71,7 @@ project-excludes = [".venv/**", ".uv-cache/**", "build/**", "dist/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+cache_dir = ".venv/.pytest_cache"
 addopts = "--strict-config --strict-markers --disable-socket"
 qt_api = "pyside6"
 timeout = 30
@@ -80,6 +82,7 @@ markers = ["unit: pure unit behavior", "integration: real isolated adapters", "u
 
 [tool.coverage.run]
 branch = true
+data_file = ".venv/.coverage"
 source = ["cold_mailer"]
 omit = ["tests/*", "scripts/*", ".venv/*", ".uv-cache/*", "build/*", "dist/*"]
 

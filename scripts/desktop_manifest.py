@@ -18,7 +18,7 @@ def main() -> None:
     if git is None:
         raise RuntimeError("Git is required for source verification.")
     config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    executable = root / "dist" / "desktop" / "ColdMailer" / "ColdMailer.exe"
+    executable = root / ".venv" / "dist" / "desktop" / "ColdMailer" / "ColdMailer.exe"
     # Fixed Git argument lists, resolved executable, and no shell or credential arguments.
     head = subprocess.check_output([git, "rev-parse", "HEAD"], cwd=root, timeout=30)  # nosec B603
     dirty = subprocess.check_output([git, "status", "--porcelain"], cwd=root, timeout=30)  # nosec B603
@@ -35,7 +35,7 @@ def main() -> None:
             if path.is_file() and path.suffix in {".py", ".svg"}
         },
     }
-    target = root / "dist" / "desktop" / "development-manifest.json"
+    target = root / ".venv" / "dist" / "desktop" / "development-manifest.json"
     target.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(target)
 

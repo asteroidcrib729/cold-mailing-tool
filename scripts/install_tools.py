@@ -1,4 +1,4 @@
-"""Install pinned, checksum-verified scanner binaries into ignored reports/tools."""
+"""Install pinned, checksum-verified scanner binaries into ignored .venv/reports/tools."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ TOOLS = {
 
 def main() -> None:
     system = "windows" if os.name == "nt" else "linux"
-    destination = Path(__file__).resolve().parents[1] / "reports" / "tools"
+    destination = Path(__file__).resolve().parents[1] / ".venv" / "reports" / "tools"
     destination.mkdir(parents=True, exist_ok=True)
     for tool, (repository, version, architecture, hashes) in TOOLS.items():
         suffix = "zip" if system == "windows" else "tar.gz"

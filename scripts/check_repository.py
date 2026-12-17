@@ -58,7 +58,11 @@ def main() -> int:
                     )
                 ):
                     errors.append(f"{path.relative_to(ROOT)}: domain boundary imports {module}")
-    for path in [ROOT / "README.md", *sorted((ROOT / "development-plans").glob("*.md"))]:
+    for path in [
+        ROOT / "README.md",
+        ROOT / "SECURITY.md",
+        *sorted((ROOT / "docs").rglob("*.md")),
+    ]:
         content = path.read_text(encoding="utf-8")
         if content.count("```") % 2:
             errors.append(f"{path.name}: unclosed code fence")
