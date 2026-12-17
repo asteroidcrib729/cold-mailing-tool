@@ -1,4 +1,5 @@
 # Python environments, caches, and generated packages
+.agent/
 .venv/
 .uv-cache/
 __pycache__/
