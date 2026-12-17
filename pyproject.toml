@@ -20,11 +20,11 @@ dependencies = [
   "keyring>=25.6,<27",
   "platformdirs>=4.5,<5",
   "python-dotenv>=1.2,<2",
-  "cryptography>=50,<51",
+  "cryptography>=50,<54",
   "filelock>=3.20,<5",
   "tzdata>=2025.2",
   "google-auth-oauthlib>=1.2,<2",
-  "msal>=1.34,<2",
+  "msal>=1.40,<2",
   "httpx>=0.28,<1",
 ]
 
