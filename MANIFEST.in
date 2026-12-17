@@ -3,9 +3,8 @@ include LICENSE NOTICE THIRD_PARTY_NOTICES.md SECURITY.md
 recursive-include src/cold_mailer *.py *.svg
 recursive-include tests *.py
 recursive-include scripts *.py *.ps1
-recursive-include examples *.csv
-recursive-include docs *.md *.png
-recursive-include packaging *.md *.iss
+recursive-include docs *.md *.png *.csv
+recursive-include packaging *.iss
 recursive-include .github *.yml
 prune .git
 prune .venv

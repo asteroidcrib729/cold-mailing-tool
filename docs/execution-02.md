@@ -41,7 +41,7 @@ uv --cache-dir .uv-cache run --locked cold-mailer-desktop --demo
 
 The installer files are `ColdMailer-0.1.0-x64-setup.exe` and
 `ColdMailer-0.1.0-x64-unsigned.msix`. See
-[the packaging guide](../packaging/windows/README.md) for workflow inputs,
+[the Windows preview packaging section in README](../README.md) for workflow inputs,
 tool verification, preview identity, and signing/install limitations.
 
 ## Additional feature delivery

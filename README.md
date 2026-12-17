@@ -33,10 +33,9 @@ src/cold_mailer/
     bootstrap.py     # Profile lock ownership and dependency wiring
     settings.py      # Explicit configuration (offline by default)
 tests/               # Offline unit, integration, TLS, and Qt UI tests
+docs/                # Architecture plans, records, UI screenshots, and synthetic examples
+packaging/windows/   # Inno Setup packaging configuration
 scripts/             # Verification, coverage gates, secret scans, UI previews, and packaging
-docs/                # Architecture plans, live-test records, maintenance logs, and UI screenshots
-packaging/windows/   # Inno Setup and MSIX packaging metadata
-examples/            # Synthetic sample CSV data
 SECURITY.md          # Vulnerability disclosure policy and security boundaries
 ```
 
@@ -66,7 +65,7 @@ uv run --locked cold-mailer-desktop
 
 **Typical workflow:**
 1. Configure OAuth client IDs per the [account setup guide](docs/personal-account-setup.md), enable **Live access**, and sign in with Google or Microsoft under **Sender accounts**.
-2. Create a campaign, import CSV/XLSX contacts (see [examples/contacts.example.csv](examples/contacts.example.csv)), review column mappings, and assign or rotate senders.
+2. Create a campaign, import CSV/XLSX contacts (see [docs/examples/contacts.example.csv](docs/examples/contacts.example.csv)), review column mappings, and assign or rotate senders.
 3. Author drafts manually or generate them with an explicitly configured Gemini model in **Settings**, inspect wrapping previews (`Ctrl+K` / `Commands`), save (`Ctrl+S`), and approve each revision.
 4. Run **Dry run** to inspect local state counts, then **Send approved** to freeze the visible audience and transmit with cooperative cancellation (`Stop operation`). Reconcile any `uncertain` outcomes explicitly after checking provider evidence.
 
@@ -99,13 +98,29 @@ uv run --locked python scripts/install_tools.py
 - **Full:** Complete offline test suite (`--disable-socket` by default) enforcing `>= 90%` aggregate coverage and `>= 95%` coverage across critical domain/engine/storage/OAuth modules, plus snapshot secret scan.
 - **Security:** Adds `bandit`, locked `pip-audit --require-hashes` (runtime and all dependency groups), and full-history `gitleaks` scanning.
 - **UI previews:** `uv run --locked python scripts/preview_ui.py --width 1320 --height 920`
-- **Package & Windows desktop builds:**
+- **Package & Python wheel/sdist checks:**
   ```powershell
   uv build --out-dir .venv/dist
   uv run --locked python scripts/check_artifacts.py
-  .\scripts\build_desktop.ps1
   ```
-  See the [Windows packaging guide](packaging/windows/README.md) for EXE/MSIX installer details and remaining release/signing gates.
+
+### Windows Preview Packaging
+
+The GitHub **Windows preview installers** workflow (`.github/workflows/windows-installers.yml`) builds a per-user Inno Setup EXE installer and a separately identified unsigned MSIX preview (`ColdMailer.Preview`, `CN=ColdMailerPreview`). Neither is a signed production release, and it never publishes releases or uses signing secrets. Dispatch it via **Run workflow** (leave `release_tag` blank for a branch preview, or specify an existing `vMAJOR.MINOR.PATCH` tag matching `pyproject.toml`).
+
+Offline UI rehearsal (`--demo`) works without OAuth credentials, while real Google/Microsoft sign-in requires publisher client configuration (see [docs/personal-account-setup.md](docs/personal-account-setup.md)).
+
+To build and verify installers locally on Windows PowerShell (MSIX packaging requires **Windows SDK 10.0.26100.0 x64** MakeAppx):
+
+```powershell
+.\scripts\build_desktop.ps1
+.\scripts\install_inno.ps1
+.\scripts\package_windows.ps1 -Format Both
+.\scripts\smoke_installer.ps1
+```
+
+- **Tooling & smoke guarantees:** `install_inno.ps1` downloads pinned Inno Setup `6.7.3` (SHA-256 + Pyrsys B.V. Authenticode signature verified) into `.venv/reports/tools/`. `smoke_installer.ps1` installs, launches with `--smoke-test`, reinstalls, and uninstalls inside an isolated `.venv/reports/` directory while verifying SQLite profile preservation.
+- **Checksums & licensing:** Both installers bundle `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md` beside `ColdMailer.exe`. Verify outputs using `.venv/dist/installers/SHA256SUMS.txt`. Full dependency/Qt LGPL inventories, signing custody, and clean-VM install/upgrade/rollback testing remain release gates before public redistribution; see [Maintenance Record 01](docs/maintenance-01.md) and upstream docs for [Inno Setup privileges](https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm), [Inno verification](https://jrsoftware.org/isdl-verify.php), [MakeAppx](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool), and [MSIX signing](https://learn.microsoft.com/en-us/windows/msix/package/signing-package-overview).
 
 ## Documentation, Plans & Security
 

@@ -33,7 +33,7 @@ secret.key
 /data/
 /logs/
 /reports/
-/.local/
+.local/
 
 # Superseded distributions and operating-system clutter
 /!APP_VERSIONS/
